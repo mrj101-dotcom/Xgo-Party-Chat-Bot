@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<!-- Garland Party Chat Bot — v1.3.2 — single file, no external requests, works offline -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garland Party Chat Bot — Console Party Companion</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { --navy:#0b1f3a; --navy2:#0e2a4e; --teal:#0f766e; --gold:#ffcd00; --bg:#f4f7fa; --card:#ffffff; --ink:#12233d; --muted:#5b6b7f; --line:#d7dee8; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.5; }
+  header { background: var(--navy); color: #fff; padding: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 22px; margin: 0; }
+  .ver { background: var(--teal); color: #fff; padding: 2px 8px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+  .sub { background: var(--navy2); color: #cfe0f2; padding: 10px 16px; font-size: 16px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .navbtn { background: #fff; color: var(--navy); border: 2px solid var(--navy); border-radius: 20px; padding: 8px 16px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .navbtn.active { background: var(--navy); color: #fff; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .members { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .member { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 6px 12px; font-size: 16px; }
+  .member .dot { color: var(--teal); }
+  .member.speaking { border-color: var(--gold); background: #fff8e1; }
+  #log { background: var(--navy); color: #f2f2f2; border-radius: 12px; height: 280px; overflow-y: auto; padding: 12px; margin-bottom: 12px; }
+  .msg { margin-bottom: 10px; font-size: 18px; line-height: 1.4; }
+  .msg .who { font-weight: bold; color: var(--gold); }
+  .msg .who.bot { color: #14b8a6; }
+  .msg .voice { color: #7dd3a8; font-style: italic; }
+  body.party-mode .msg { font-size: 21px; }
+  body.party-mode #log { height: 340px; }
+  body.large-text { font-size: 20px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  button { background: var(--teal); color: #fff; border: none; border-radius: 20px; padding: 12px 18px; font-size: 17px; font-weight: bold; cursor: pointer; }
+  button.gold { background: var(--gold); color: #111; }
+  button.grey { background: #334155; color: #fff; }
+  button.navy { background: var(--navy); color: #fff; }
+  .row { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; background: #fff; color: var(--ink); border: 2px solid var(--navy); border-radius: 20px; padding: 12px 14px; font-size: 17px; }
+  .note { font-size: 15px; color: var(--muted); margin-top: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 14px 0; }
+  .card h2 { font-size: 19px; margin: 0 0 8px; color: var(--navy); }
+  .card p, .card li { font-size: 17px; color: #333; }
+  .setting { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Garland Party Chat Bot</h1>
+  <span class="ver">v1.3.2</span>
+</header>
+<div class="sub">Console Party Companion — Coolum Party &bull; Made in Coolum, Queensland</div>
+<div class="wrap">
+  <nav aria-label="Screens">
+    <button type="button" class="navbtn active" data-screen="screen-party" onclick="showScreen('screen-party')">Party</button>
+    <button type="button" class="navbtn" data-screen="screen-members" onclick="showScreen('screen-members')">Members</button>
+    <button type="button" class="navbtn" data-screen="screen-settings" onclick="showScreen('screen-settings')">Settings</button>
+    <button type="button" class="navbtn" data-screen="screen-help" onclick="showScreen('screen-help')">Help &amp; Privacy</button>
+  </nav>
+
+  <section class="screen active" id="screen-party">
+    <div class="members" id="members"></div>
+    <div id="log"></div>
+    <div class="quick">
+      <button type="button" onclick="quickLine(&quot;Let's go!&quot;)">Let's go!</button>
+      <button type="button" onclick="quickLine(&quot;Nice one!&quot;)">Nice one!</button>
+      <button type="button" onclick="quickLine(&quot;GG!&quot;)">GG!</button>
+      <button type="button" onclick="quickLine(&quot;One more game?&quot;)">One more game?</button>
+      <button type="button" class="gold" onclick="botReply('shoutout')">Shoutout</button>
+      <button type="button" class="grey" id="emergencyBtn" onclick="botReply('emergency')">Emergency</button>
+      <button type="button" class="grey" id="partyModeBtn" onclick="toggleParty()">Party mode: OFF</button>
+    </div>
+    <div class="row">
+      <input type="text" id="input" placeholder="Type a party message…" maxlength="200" onkeydown="if(event.key==='Enter') sendMessage()">
+      <button type="button" onclick="sendMessage()">Send</button>
+    </div>
+    <p class="note">Replies are instant. Works offline — nothing leaves this device.</p>
+  </section>
+
+  <section class="screen" id="screen-members">
+    <div class="card">
+      <h2>Coolum Party — members</h2>
+      <div class="members" id="members2"></div>
+      <p>Four in the party tonight: CoolumCoast, NoosaNina, ByronBen and GoldCoastGus. A gold ring shows who is speaking.</p>
+      <p>Shoutouts: twitch.tv/CoolumCoast and twitch.tv/NoosaNina</p>
+    </div>
+    <div class="card">
+      <h2>Party stats</h2>
+      <p id="partyStats">Messages in this session: 0</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-settings">
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="setting"><button type="button" id="textSizeBtn" onclick="toggleTextSize()">Text size: Normal</button><span>Larger text for easier reading.</span></div>
+      <div class="setting"><button type="button" onclick="toggleParty()">Party mode: large text</button><span>Big text for reading from the couch.</span></div>
+      <div class="setting"><button type="button" class="gold" onclick="resetParty()">Reset party</button><span>Clears the chat back to the opening messages.</span></div>
+      <p id="offlineStatus">Offline mode: on — everything works without internet.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-help">
+    <div class="card">
+      <h2>Help</h2>
+      <p><strong>Party:</strong> tap a quick line or type a message and press Send. Garland Bot replies instantly.</p>
+      <p><strong>Shoutout:</strong> shares the party members' channels. <strong>Emergency:</strong> shows a gentle message pointing to a trusted person or a professional support service — in immediate danger, call 000 in Australia.</p>
+      <p><strong>Members:</strong> see who is in the party. <strong>Settings:</strong> text size, party mode and reset.</p>
+    </div>
+    <div class="card">
+      <h2>Privacy</h2>
+      <p>No account, no tracking, no personal data collected. Everything runs on your device and nothing is sent anywhere. Works offline. Full details in README.md and PRIVACY.md.</p>
+    </div>
+  </section>
+</div>
+<script>
+var members = [
+  { name: "CoolumCoast", speaking: false },
+  { name: "NoosaNina", speaking: false },
+  { name: "ByronBen", speaking: false },
+  { name: "GoldCoastGus", speaking: false }
+];
+var partyMode = false;
+var largeText = false;
+var msgCount = 0;
+var seedMessages = [
+  { who: "NoosaNina", text: "Hey everyone, ready for one more round?", voice: true },
+  { who: "ByronBen", text: "Let's go! I'm warmed up now.", voice: true },
+  { who: "Garland Bot", text: "Welcome to the party, legends. Type a message or tap a quick line.", voice: false },
+  { who: "GoldCoastGus", text: "Nice one on that last round, Ben!", voice: true },
+  { who: "CoolumCoast", text: "GG everyone — that was a good one.", voice: true }
+];
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(function (s) { s.classList.toggle("active", s.id === id); });
+  document.querySelectorAll(".navbtn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-screen") === id); });
+}
+function updateOffline() {
+  var el = document.getElementById("offlineStatus");
+  if (el) el.textContent = navigator.onLine ? "Online — but this app works fully offline too." : "Offline mode: on — everything works without internet.";
+}
+window.addEventListener("online", updateOffline);
+window.addEventListener("offline", updateOffline);
+function toggleTextSize() {
+  largeText = !largeText;
+  document.body.classList.toggle("large-text", largeText);
+  document.getElementById("textSizeBtn").textContent = "Text size: " + (largeText ? "Large" : "Normal");
+}
+function resetParty() {
+  var log = document.getElementById("log");
+  log.innerHTML = "";
+  msgCount = 0;
+  seedMessages.forEach(function(m) { addMessage(m.who, m.text, m.voice, m.who === "Garland Bot"); });
+  updateStats();
+}
+function updateStats() {
+  var el = document.getElementById("partyStats");
+  if (el) el.textContent = "Messages in this session: " + msgCount;
+}
+function renderMembers() {
+  var html = members.map(function(m) {
+    return '<span class="member' + (m.speaking ? ' speaking' : '') + '"><span class="dot">●</span> ' + m.name + (m.speaking ? ' 🎙️' : '') + '</span>';
+  }).join("");
+  document.getElementById("members").innerHTML = html;
+  var m2 = document.getElementById("members2");
+  if (m2) m2.innerHTML = html;
+}
+function addMessage(who, text, isVoice, isBot) {
+  var log = document.getElementById("log");
+  var div = document.createElement("div");
+  div.className = "msg";
+  var whoSpan = document.createElement("span");
+  whoSpan.className = "who" + (isBot ? " bot" : "");
+  whoSpan.textContent = who + ": ";
+  div.appendChild(whoSpan);
+  var body = document.createElement("span");
+  if (isVoice) body.className = "voice";
+  body.textContent = isVoice ? '"' + text + '" (voice)' : text;
+  div.appendChild(body);
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  msgCount++;
+  updateStats();
+}
+function quickLine(line) {
+  addMessage("You", line, true, false);
+  botReply("react");
+}
+function sendMessage() {
+  var input = document.getElementById("input");
+  var text = input.value.trim();
+  if (!text) return;
+  addMessage("You", text, false, false);
+  input.value = "";
+  botReply(text);
+}
+function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+// Own mind — canned replies, not a real mind or real feelings.
+// Empathy is checked FIRST (after shoutout/raid commands), so
+// "hi, I'm sad" gets a kind reply, not a greeting. Never medical
+// advice; distress is answered gently and points to a real person.
+// See PERSONALITY.md.
+function botReply(text) {
+  var lower = String(text || "").toLowerCase();
+  var reply;
+  // Emergency / distress FIRST — always take this seriously, gently.
+  // Fixed reply on purpose: never varied or joked with. Never medical
+  // advice; it says plainly it is only a chat helper and points to a real
+  // person / professional support service. See PERSONALITY.md.
+  if (lower.indexOf("emergency") !== -1 || lower.indexOf("want to die") !== -1 || lower.indexOf("kill myself") !== -1 || lower.indexOf("hurt myself") !== -1 || lower.indexOf("self harm") !== -1 || lower.indexOf("self-harm") !== -1 || lower.indexOf("end it all") !== -1 || lower.indexOf("don't want to be here") !== -1 || lower.indexOf("dont want to be here") !== -1) {
+    reply = "I'm really sorry you're feeling like that, and I'm glad you said something here. I'm only a chat helper — I can't help the way a real person can. Please reach out to a trusted person or a professional support service right now, and stay with someone if you can. If you are in immediate danger, call emergency services (000 in Australia). You matter, and you don't have to carry this alone.";
+  } else if (lower.indexOf("shoutout") !== -1 || lower.indexOf("raid") !== -1) {
+    reply = "Shoutout to our party legends — check them out on Twitch: twitch.tv/CoolumCoast and twitch.tv/NoosaNina!";
+  } else if (lower.indexOf("sad") !== -1 || lower.indexOf("down") !== -1 || lower.indexOf("lonely") !== -1 || lower.indexOf("tired") !== -1 || lower.indexOf("bad day") !== -1) {
+    reply = pick(["That sounds tough — take your time, mate. We're here, no rush. One more round only if you're up for it.", "Aw, sorry you're having a hard one. No rush at all, mate — just hang with us for a bit.", "Sorry to hear that, mate. Bad days happen — you're welcome here, take all the time you need."]);
+  } else if (lower.indexOf("stressed") !== -1 || lower.indexOf("anxious") !== -1 || lower.indexOf("worried") !== -1 || lower.indexOf("overwhelmed") !== -1) {
+    reply = pick(["That sounds like a lot, mate — take a slow breath, you've got this, one step at a time.", "Yeah, that sounds really full-on. Breathe for a sec — one thing at a time, we're here with you.", "Oof, that's a lot. No pressure here — just take it slow, you've got this."]);
+  } else if (lower.indexOf("frustrated") !== -1 || lower.indexOf("angry") !== -1 || lower.indexOf("annoyed") !== -1 || lower.indexOf("fed up") !== -1) {
+    reply = pick(["I hear you — that sounds really frustrating. It's okay to feel that way. Take a moment, we're with you.", "Ugh, yeah, that's annoying. Fair enough to feel that way — take a breather, we're here.", "That'd frustrate anyone, honestly. Take a moment — no rush, we're with you."]);
+  } else if (lower.indexOf("happy") !== -1 || lower.indexOf("excited") !== -1 || lower.indexOf("great news") !== -1 || lower.indexOf("amazing day") !== -1) {
+    reply = pick(["That's wonderful — so glad to hear it! We're celebrating with you.", "Oh that's awesome! Love hearing that — we're all cheering with you.", "Yes! That's the good stuff. So happy for you!"]);
+  } else if (lower.indexOf("how are you") !== -1) {
+    reply = pick(["Pretty good, thanks for asking! How's your night going?", "Doing great, thanks — how about you?", "Not bad at all! Thanks for asking. How are you doing tonight?"]);
+  } else if (lower.indexOf("thank") !== -1) {
+    reply = pick(["You're welcome — thanks for being in the party!", "Anytime, mate! Glad you're here.", "Of course — thanks for hanging out with us!"]);
+  } else if (lower.indexOf("gg") !== -1 || lower.indexOf("nice") !== -1 || lower.indexOf("let's go") !== -1 || lower.indexOf("lets go") !== -1 || lower.indexOf("react") !== -1) {
+    reply = pick(["GG! That was a cracker of a round. Who's keen for one more?", "GG everyone — that was a good one! One more?", "Woo! What a round. Who's up for another?"]);
+  } else if (lower.indexOf("hello") !== -1 || lower.indexOf("hi") !== -1 || lower.indexOf("hey") !== -1) {
+    reply = pick(["Hey, welcome to the party! Good to have you here.", "Hi! Good to see you — welcome in.", "Hey there! Make yourself at home, mate."]);
+  } else if (lower.indexOf("one more") !== -1 || lower.indexOf("game") !== -1) {
+    reply = "One more game — let's do it! Everyone ready?";
+  } else {
+    reply = "Got it — noted! Party's looking good tonight.";
+  }
+  addMessage("Garland Bot", reply, false, true);
+}
+function toggleParty() {
+  partyMode = !partyMode;
+  document.body.classList.toggle("party-mode", partyMode);
+  // Fixed v1.3.0: update ONLY the party-mode button (by id). The old
+  // code updated the first grey button, which was Emergency.
+  document.getElementById("partyModeBtn").textContent = partyMode ? "Party mode: ON" : "Party mode: OFF";
+}
+updateOffline();
+renderMembers();
+seedMessages.forEach(function(m) { addMessage(m.who, m.text, m.voice, m.who === "Garland Bot"); });
+// Simulate one party member "speaking".
+members[1].speaking = true;
+renderMembers();
+</script>
+</body>
+</html>
