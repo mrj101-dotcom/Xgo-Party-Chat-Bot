@@ -1,5 +1,5 @@
 {
-  "bot_name": "Garland Bot",
+  "bot_name": "Xgo Bot",
   "gemini": {
     "api_key": "",
     "endpoint": "https://generativelanguage.googleapis.com/v1beta",

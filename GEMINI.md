@@ -1,4 +1,4 @@
-# Gemini API readiness — Garland Party Chat Bot
+# Gemini API readiness — Xgo Party Chat Bot
 
 This product is **Gemini-ready**: it documents the correct Google Gemini API so a developer can wire it in with their own key. The demo itself runs offline with canned replies and does not call Gemini — no key is included, and none is needed to try it.
 

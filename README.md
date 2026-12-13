@@ -1,4 +1,4 @@
-# Garland Party Chat Bot — Console Party Companion
+# Xgo Party Chat Bot — Console Party Companion
 
 **Price: US$19 — demo only, one-off.**
 
@@ -8,7 +8,7 @@ A party-chat companion for console streamers on PlayStation and Xbox — a demo 
 
 - Simulates a party chat room with 4 made-up party members (CoolumCoast, NoosaNina, ByronBen, GoldCoastGus).
 - Quick voice lines at one tap: "Let's go!", "Nice one!", "GG!", "One more game?"
-- Text chat with instant replies from Garland Bot — greetings, GG reactions, game invites, shoutouts, and warm, empathetic replies when someone sounds sad, down or tired.
+- Text chat with instant replies from Xgo Bot — greetings, GG reactions, game invites, shoutouts, and warm, empathetic replies when someone sounds sad, down or tired.
 - Emergency button: taps a fixed, gentle distress reply — it says plainly it is only a chat helper and points to a trusted person or professional support service (000 in Australia if in immediate danger). The same reply is used when someone types that they want to hurt themselves.
 - Shoutout replies with Twitch links to party members.
 - Party mode toggle: larger text, easy to read from the couch.

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Garland Party Chat Bot — v1.3.2 — single file, no external requests, works offline -->
+<!-- Xgo Party Chat Bot — v1.3.2 — single file, no external requests, works offline -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Garland Party Chat Bot — Console Party Companion</title>
+<title>Xgo Party Chat Bot — Console Party Companion</title>
 <style>
   * { box-sizing: border-box; }
   :root { --navy:#0b1f3a; --navy2:#0e2a4e; --teal:#0f766e; --gold:#ffcd00; --bg:#f4f7fa; --card:#ffffff; --ink:#12233d; --muted:#5b6b7f; --line:#d7dee8; }
@@ -47,7 +47,7 @@
 </head>
 <body>
 <header>
-  <h1>Garland Party Chat Bot</h1>
+  <h1>Xgo Party Chat Bot</h1>
   <span class="ver">v1.3.2</span>
 </header>
 <div class="sub">Console Party Companion — Coolum Party &bull; Made in Coolum, Queensland</div>
@@ -104,7 +104,7 @@
   <section class="screen" id="screen-help">
     <div class="card">
       <h2>Help</h2>
-      <p><strong>Party:</strong> tap a quick line or type a message and press Send. Garland Bot replies instantly.</p>
+      <p><strong>Party:</strong> tap a quick line or type a message and press Send. Xgo Bot replies instantly.</p>
       <p><strong>Shoutout:</strong> shares the party members' channels. <strong>Emergency:</strong> shows a gentle message pointing to a trusted person or a professional support service — in immediate danger, call 000 in Australia.</p>
       <p><strong>Members:</strong> see who is in the party. <strong>Settings:</strong> text size, party mode and reset.</p>
     </div>
@@ -127,7 +127,7 @@ var msgCount = 0;
 var seedMessages = [
   { who: "NoosaNina", text: "Hey everyone, ready for one more round?", voice: true },
   { who: "ByronBen", text: "Let's go! I'm warmed up now.", voice: true },
-  { who: "Garland Bot", text: "Welcome to the party, legends. Type a message or tap a quick line.", voice: false },
+  { who: "Xgo Bot", text: "Welcome to the party, legends. Type a message or tap a quick line.", voice: false },
   { who: "GoldCoastGus", text: "Nice one on that last round, Ben!", voice: true },
   { who: "CoolumCoast", text: "GG everyone — that was a good one.", voice: true }
 ];
@@ -150,7 +150,7 @@ function resetParty() {
   var log = document.getElementById("log");
   log.innerHTML = "";
   msgCount = 0;
-  seedMessages.forEach(function(m) { addMessage(m.who, m.text, m.voice, m.who === "Garland Bot"); });
+  seedMessages.forEach(function(m) { addMessage(m.who, m.text, m.voice, m.who === "Xgo Bot"); });
   updateStats();
 }
 function updateStats() {
@@ -232,7 +232,7 @@ function botReply(text) {
   } else {
     reply = "Got it — noted! Party's looking good tonight.";
   }
-  addMessage("Garland Bot", reply, false, true);
+  addMessage("Xgo Bot", reply, false, true);
 }
 function toggleParty() {
   partyMode = !partyMode;
@@ -243,7 +243,7 @@ function toggleParty() {
 }
 updateOffline();
 renderMembers();
-seedMessages.forEach(function(m) { addMessage(m.who, m.text, m.voice, m.who === "Garland Bot"); });
+seedMessages.forEach(function(m) { addMessage(m.who, m.text, m.voice, m.who === "Xgo Bot"); });
 // Simulate one party member "speaking".
 members[1].speaking = true;
 renderMembers();
